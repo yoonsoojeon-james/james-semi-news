@@ -18,6 +18,8 @@ TOPICS = {
         ("ko", '반도체 TSV OR 칩렛 OR "2.5D 패키징"'),
         ("en", '"3DIC" OR "advanced packaging" OR "hybrid bonding" semiconductor'),
         ("en", 'chiplet OR CoWoS packaging'),
+        ("ko", '"실리콘 포토닉스" OR 광반도체 OR 광인터커넥트 OR "광 패키징"'),
+        ("en", '"silicon photonics" OR "co-packaged optics" OR "optical interconnect"'),
     ],
     "반도체 업계": [
         ("ko", '반도체 파운드리 OR HBM'),
@@ -40,7 +42,8 @@ TOPICS = {
 
 # 제목에 아래 조건(모두)이 있어야 담습니다. 정규식, 대소문자 무시.
 REQUIRE = {
-    "3DIC·첨단패키징": [r"3D.?IC|3D ?(적층|패키징|integration|packaging|stack)|패키징|packaging|본딩|bonding|칩렛|chiplet|\\bTSV\\b|CoWoS|interposer|인터포저|유리.?기판|glass (substrate|core)"],
+    "3DIC·첨단패키징": [r"3D.?IC|3D ?(적층|패키징|integration|packaging|stack)|패키징|packaging|본딩|bonding|칩렛|chiplet|\\bTSV\\b|CoWoS|interposer|인터포저|유리.?기판|glass (substrate|core)"
+                    r"|광 ?반도체|광 ?(연결|인터커넥트|패키징)|포토닉|photonic|co.?packaged|\bCPO\b|optical (interconnect|I/O|chip)"],
     "AI 반도체 설계·에이전트": [
         r"반도체|칩|\bEDA\b|\bchips?\b|semiconductor|silicon|Synopsys|Cadence|시놉시스|케이던스|ChipAgents",
         r"\bAI\b|인공지능|에이전트|agent|\bEDA\b",
@@ -54,7 +57,7 @@ REQUIRE = {
 EXCLUDE = r"주가|지분|종목|목표가|급등|급락|상한가|증시|특징주|관련주|테마|폭등|강세|약세|Zacks|stock|shares"
 
 # 시장조사 보고서 홍보 글 제외 (제목 또는 언론사 이름)
-REPORT = (r"IndexBox|연평균|\bCAGR\b|market (size|share|forecast|report|demand|outlook to)|"
+REPORT = (r"IndexBox|market \(20\d\d\)|연평균|\bCAGR\b|market (size|share|forecast|report|demand|outlook to)|"
           r"(시장|market).*(20(2[89]|3\d)년?까지|(by|to|toward) 20(2[89]|3\d))|"
           r"시장.*달러(로| 규모로)\s*(성장|확대)")
 

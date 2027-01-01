@@ -53,6 +53,22 @@ REQUIRE = {
 # 주식 시세 기사 제외
 EXCLUDE = r"주가|지분|종목|목표가|급등|급락|상한가|증시|특징주|관련주|테마|폭등|강세|약세|Zacks|stock|shares"
 
+# 시장조사 보고서 홍보 글 제외 (제목 또는 언론사 이름)
+REPORT = (r"IndexBox|연평균|\bCAGR\b|market (size|share|forecast|report|demand|outlook to)|"
+          r"(시장|market).*(20(2[89]|3\d)년?까지|(by|to|toward) 20(2[89]|3\d))|"
+          r"시장.*달러(로| 규모로)\s*(성장|확대)")
+
+def fetch_retry(lang, query, days):
+    """거절(429) 같은 실패는 잠시 기다렸다가 다시 시도합니다."""
+    for wait in (20, 60, None):
+        try:
+            return list(fetch(lang, query, days))
+        except Exception as e:
+            if wait is None:
+                raise
+            print(f"재시도 {wait}초 후:", query, e)
+            time.sleep(wait)
+
 def fetch(lang, query, days):
     loc = {"ko": "hl=ko&gl=KR&ceid=KR:ko", "en": "hl=en-US&gl=US&ceid=US:en"}[lang]
     url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query + f' when:{days}d')}&{loc}"
@@ -101,14 +117,14 @@ def main():
         for lang, q in queries:
             time.sleep(3)  # 너무 빨리 요청하면 거절(429)됩니다
             try:
-                groups.append(sorted(fetch(lang, q, LONG.get(topic, DAYS)), key=lambda a: a["when"], reverse=True))
+                groups.append(sorted(fetch_retry(lang, q, LONG.get(topic, DAYS)), key=lambda a: a["when"], reverse=True))
             except Exception as e:
                 errors += 1
                 print("수집 실패:", q, e)
         items = []
         for a in sorted((a for g in groups for a in g), key=lambda a: a["when"], reverse=True):
             t = a["title"]
-            if re.search(EXCLUDE, t, re.I) or not all(re.search(p, t, re.I) for p in REQUIRE.get(topic, [])):
+            if re.search(EXCLUDE, t, re.I) or re.search(REPORT, f"{t} | {a['source']}", re.I) or not all(re.search(p, t, re.I) for p in REQUIRE.get(topic, [])):
                 continue
             key = re.sub(r"\W", "", t.lower())[:40]
             if key in seen:
